@@ -1,8 +1,11 @@
+type QuestionType = 'add' | 'subtract' | 'multiply';
+
 interface Question {
   id: number;
   expression: string;
   correctAnswer: number;
   options: number[];
+  type: QuestionType;
 }
 
 function randInt(min: number, max: number): number {
@@ -19,17 +22,29 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function generateQuestion(id: number): Question {
-  const op = Math.random() < 0.5 ? '+' : '-';
+  const rand = Math.random();
+  let op: '+' | '-' | '×';
+  let type: QuestionType;
   let a: number, b: number, answer: number;
 
-  if (op === '+') {
+  if (rand < 0.33) {
+    op = '+';
+    type = 'add';
     a = randInt(1, 50);
     b = randInt(1, 50);
     answer = a + b;
-  } else {
+  } else if (rand < 0.66) {
+    op = '-';
+    type = 'subtract';
     a = randInt(10, 99);
     b = randInt(1, a);
     answer = a - b;
+  } else {
+    op = '×';
+    type = 'multiply';
+    a = randInt(2, 9);
+    b = randInt(2, 9);
+    answer = a * b;
   }
 
   const expression = `${a} ${op} ${b}`;
@@ -43,7 +58,7 @@ function generateQuestion(id: number): Question {
     }
   }
 
-  return { id, expression, correctAnswer: answer, options: shuffle([...optionSet]) };
+  return { id, expression, correctAnswer: answer, options: shuffle([...optionSet]), type };
 }
 
 export function generateQuestions(count: number = 50): Question[] {
@@ -54,4 +69,4 @@ export function generateQuestions(count: number = 50): Question[] {
   return questions;
 }
 
-export type { Question };
+export type { Question, QuestionType };

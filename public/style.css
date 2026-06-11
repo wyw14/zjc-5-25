@@ -170,3 +170,86 @@ html, body {
 
 #start-btn:hover { transform: scale(1.05); }
 #start-btn:active { transform: scale(0.98); }
+
+.hidden { display: none !important; }
+
+#stats-container {
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+#stats-container h3 {
+  font-size: 18px;
+  color: #f5c542;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #eee;
+}
+
+.stat-count {
+  font-size: 14px;
+  color: #aaa;
+}
+
+.stat-rate {
+  font-weight: 700;
+  font-size: 15px;
+  min-width: 50px;
+  text-align: right;
+}
+
+.stat-good {
+  color: #2ecc71;
+}
+
+.stat-bad {
+  color: #e74c3c;
+}
+
+.weakness-tips {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(231, 76, 60, 0.1);
+  border: 1px solid rgba(231, 76, 60, 0.3);
+  border-radius: 10px;
+}
+
+.weakness-tips h3 {
+  font-size: 16px;
+  color: #e74c3c;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+#tips-list {
+  list-style: none;
+  padding: 0;
+}
+
+#tips-list li {
+  font-size: 14px;
+  color: #ddd;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  line-height: 1.5;
+}
+
+#tips-list li:last-child {
+  border-bottom: none;
+}

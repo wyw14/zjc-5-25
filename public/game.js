@@ -11,12 +11,17 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayMsg = document.getElementById('overlay-msg');
 const startBtn = document.getElementById('start-btn');
+const statsContainer = document.getElementById('stats-container');
+const statsList = document.getElementById('stats-list');
+const weaknessTips = document.getElementById('weakness-tips');
+const tipsList = document.getElementById('tips-list');
 const MAX_HP = 5;
 let hp = MAX_HP;
 let score = 0;
 let currentIndex = 0;
 let questions = [];
 let isLocked = false;
+let answerRecords = [];
 let particles = [];
 let warrior;
 let monster;
@@ -298,9 +303,12 @@ async function fetchQuestions() {
 }
 async function startGame() {
     overlay.classList.add('hidden');
+    statsContainer.classList.add('hidden');
+    weaknessTips.classList.add('hidden');
     hp = MAX_HP;
     score = 0;
     currentIndex = 0;
+    answerRecords = [];
     particles = [];
     damageFlash = 0;
     initPositions();
@@ -315,10 +323,98 @@ async function startGame() {
         startBtn.textContent = '重试';
         return;
     }
+    updateHUD();
     showQuestion();
+}
+function getTypeName(type) {
+    const names = {
+        add: '加法',
+        subtract: '减法',
+        multiply: '乘法',
+    };
+    return names[type];
+}
+function calculateStats() {
+    const typeMap = {
+        add: { total: 0, correct: 0 },
+        subtract: { total: 0, correct: 0 },
+        multiply: { total: 0, correct: 0 },
+    };
+    for (const record of answerRecords) {
+        typeMap[record.type].total++;
+        if (record.correct) {
+            typeMap[record.type].correct++;
+        }
+    }
+    const result = [];
+    for (const type of Object.keys(typeMap)) {
+        const { total, correct } = typeMap[type];
+        const rate = total > 0 ? (correct / total) * 100 : 0;
+        result.push({
+            type,
+            name: getTypeName(type),
+            total,
+            correct,
+            rate,
+        });
+    }
+    return result;
+}
+function renderStats(stats) {
+    statsList.innerHTML = '';
+    for (const s of stats) {
+        if (s.total === 0)
+            continue;
+        const item = document.createElement('div');
+        item.className = 'stat-item';
+        const rateClass = s.rate >= 60 ? 'stat-good' : 'stat-bad';
+        item.innerHTML = `
+      <span class="stat-name">${s.name}</span>
+      <span class="stat-count">${s.correct}/${s.total}</span>
+      <span class="stat-rate ${rateClass}">${s.rate.toFixed(0)}%</span>
+    `;
+        statsList.appendChild(item);
+    }
+}
+function renderTips(stats) {
+    tipsList.innerHTML = '';
+    const weakTypes = stats.filter(s => s.total > 0 && s.rate < 60);
+    if (weakTypes.length === 0) {
+        weaknessTips.classList.add('hidden');
+        return;
+    }
+    weaknessTips.classList.remove('hidden');
+    const typeTips = {
+        add: [
+            '多练习两位数进位加法',
+            '尝试用凑整法简化计算',
+            '每天做10道加法题保持手感',
+        ],
+        subtract: [
+            '注意借位运算的规则',
+            '用加法验算减法结果',
+            '多练习两位数退位减法',
+        ],
+        multiply: [
+            '熟记乘法口诀表',
+            '理解乘法是相同加数的和',
+            '从简单的2-9乘法开始练习',
+        ],
+    };
+    for (const s of weakTypes) {
+        const li = document.createElement('li');
+        const tips = typeTips[s.type];
+        const randomTip = tips[Math.floor(Math.random() * tips.length)];
+        li.textContent = `📌 ${s.name}正确率仅 ${s.rate.toFixed(0)}%，建议：${randomTip}`;
+        tipsList.appendChild(li);
+    }
 }
 function endGame() {
     overlay.classList.remove('hidden');
+    const stats = calculateStats();
+    renderStats(stats);
+    renderTips(stats);
+    statsContainer.classList.remove('hidden');
     if (hp <= 0) {
         overlayTitle.textContent = '💀 勇士倒下了';
         overlayMsg.textContent = `最终得分：${score}  |  已答：${currentIndex} 题`;
@@ -336,6 +432,7 @@ function handleAnswer(idx) {
     const q = questions[currentIndex];
     const selected = q.options[idx];
     const correct = selected === q.correctAnswer;
+    answerRecords.push({ type: q.type, correct });
     optionBtns.forEach((btn, i) => {
         btn.disabled = true;
         if (q.options[i] === q.correctAnswer) {
